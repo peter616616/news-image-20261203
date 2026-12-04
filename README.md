@@ -8,7 +8,7 @@ One picture that sums up the world's news of **Thursday, 3 December 2026**, ente
 
 ## The picture
 
-A newspaper front page in a single square frame. The masthead names the day; below it, the lead story — Nvidia's chief telling the US Senate that computers carrying its AI chips were being smuggled to China — then four more stories from four other corners of the world: a Russian strike on a Kyiv shopping mall, Nepal declaring the missing from August's floods legally dead, Eisenkot's coalition bid back on track in Israel, and a tanker hitting a mine in the Strait of Hormuz. An "Also today" strip at the foot carries the day's smaller headlines. Every event in the image was reported on 3 December 2026.
+A newspaper front page in a single square frame. The masthead names the day; below it, the lead story — Nvidia's chief telling the US Senate that computers carrying its AI chips were being smuggled to China — then six stories from six corners of the world: a Russian strike on a Kyiv shopping mall, Nepal declaring its flood missing dead, a tanker hitting a mine in the Strait of Hormuz, Canada conceding it will miss its climate goal, Kenya pumping its first commercial oil, and Bitcoin diving on an NSA encryption warning. An "Also today" strip at the foot carries five more headlines, and a "By the numbers" rail pulls the day's figures — 3,915, 11%, 14 years, 125 years, four dead — into one column. Every event in the image was reported on 3 December 2026.
 
 ## The program
 
