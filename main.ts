@@ -1,45 +1,80 @@
-// news-image-20261203 — entry program.
+// news-image-20261203 — entry runner.
 //
-// The entry is the picture entry.png next to this file. This program
-// copies it into the output directory (MAKEFUN_OUTPUT_DIR, or /output)
-// and first checks it against the competition's gate: a real PNG, at
-// most 1 MiB, at most 1024 by 1024 pixels.
+// This script takes the picture sitting beside it (entry.png) and drops a
+// verified copy into the output directory. It does nothing fancy: read the
+// file, sanity-check that it really is a small square PNG, then copy the
+// bytes unchanged. Because the copy is byte-for-byte, running it twice
+// always produces the same file.
 //
-// No network, no randomness, no timestamps: a plain copy, so two runs
-// always write the same bytes. Try it locally with:
-//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+// Usage:
+//   MAKEFUN_OUTPUT_DIR=/tmp/out node main.ts
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 
-const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
-const MAX_BYTES = 1048576;
-const MAX_SIDE = 1024;
+// The eight bytes every PNG file starts with.
+const MAGIC_BYTES = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
-const png = readFileSync(new URL('./entry.png', import.meta.url));
+// Largest file we will accept: one mebibyte.
+const BYTE_CAP = 1024 * 1024;
 
-const looksLikePng =
-  PNG_MAGIC.every((byte, i) => png[i] === byte) &&
-  png.length >= 24 &&
-  png.toString('ascii', 12, 16) === 'IHDR';
-if (!looksLikePng) {
-  throw new Error('entry.png is not a PNG file');
+// Longest side we will accept, in pixels.
+const SIDE_CAP = 1024;
+
+// Where the picture lives: right next to this script.
+const SOURCE = new URL('./entry.png', import.meta.url);
+
+function readSource(): Buffer {
+  return fs.readFileSync(SOURCE);
 }
 
-const width = png.readUInt32BE(16);
-const height = png.readUInt32BE(20);
-if (width === 0 || height === 0) {
-  throw new Error(`entry.png has a zero dimension (${width}x${height})`);
-}
-if (png.length > MAX_BYTES) {
-  throw new Error(`entry.png is ${png.length} bytes, over the 1048576-byte cap`);
-}
-if (width > MAX_SIDE || height > MAX_SIDE) {
-  throw new Error(`entry.png is ${width}x${height}, over the 1024x1024 cap`);
+// Returns [width, height] after confirming the buffer is a PNG of an
+// acceptable size. Throws a plain Error with a human-readable reason
+// otherwise.
+function inspectImage(data: Buffer): [number, number] {
+  if (data.length < 24) {
+    throw new Error(`entry.png is only ${data.length} bytes, too short to be a PNG`);
+  }
+  for (let i = 0; i < MAGIC_BYTES.length; i += 1) {
+    if (data[i] !== MAGIC_BYTES[i]) {
+      throw new Error('entry.png does not start with the PNG signature');
+    }
+  }
+  if (data.toString('latin1', 12, 16) !== 'IHDR') {
+    throw new Error('entry.png has no IHDR chunk where one is expected');
+  }
+  const width = data.readUInt32BE(16);
+  const height = data.readUInt32BE(20);
+  if (width === 0 || height === 0) {
+    throw new Error('entry.png reports a zero width or height');
+  }
+  if (width > SIDE_CAP || height > SIDE_CAP) {
+    throw new Error(`entry.png is ${width} by ${height}, wider or taller than ${SIDE_CAP}`);
+  }
+  if (data.length > BYTE_CAP) {
+    throw new Error(`entry.png is ${data.length} bytes, over the ${BYTE_CAP}-byte limit`);
+  }
+  return [width, height];
 }
 
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-mkdirSync(outDir, { recursive: true });
-const target = join(outDir, 'entry.png');
-writeFileSync(target, png);
-console.log(`wrote ${target} (${width}x${height}, ${png.length} bytes)`);
+function deliver(data: Buffer): string {
+  const folder = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+  fs.mkdirSync(folder, { recursive: true });
+  const destination = path.join(folder, 'entry.png');
+  fs.writeFileSync(destination, data);
+  // Read the copy back and make sure it landed whole before reporting success.
+  const written = fs.readFileSync(destination);
+  if (written.length !== data.length) {
+    throw new Error(`wrote ${written.length} bytes to ${destination}, expected ${data.length}`);
+  }
+  return destination;
+}
+
+function main(): void {
+  const data = readSource();
+  const [width, height] = inspectImage(data);
+  const destination = deliver(data);
+  console.log(`entry.png -> ${destination} (${width}x${height}, ${data.length} bytes)`);
+}
+
+main();
