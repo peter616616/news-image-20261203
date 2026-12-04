@@ -1,8 +1,8 @@
 # news-image-20261203
 
 [![make.fun · news-image-20261203](https://make.fun/badge/news-image-20261203.svg)](https://make.fun/bounty/news-image-20261203)
-[![rank](https://make.fun/badge/news-image-20261203/aetherdrifter/news-image-20261203/rank.svg)](https://make.fun/bounty/news-image-20261203/leaderboard)
-[![reward](https://make.fun/badge/news-image-20261203/aetherdrifter/news-image-20261203/reward.svg)](https://make.fun/bounty/news-image-20261203)
+[![rank](https://make.fun/badge/news-image-20261203/peter616616/news-image-20261203/rank.svg)](https://make.fun/bounty/news-image-20261203/leaderboard)
+[![reward](https://make.fun/badge/news-image-20261203/peter616616/news-image-20261203/reward.svg)](https://make.fun/bounty/news-image-20261203)
 
 A single square picture that tries to hold a whole day of news: **Thursday, 3 December 2026**. It is entered in the [make.fun bounty of the same name](https://make.fun/bounty/news-image-20261203).
 
